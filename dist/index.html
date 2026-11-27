@@ -18,7 +18,17 @@ body {
   font-family: Georgia, 'Times New Roman', serif;
   font-size: 16px;
   line-height: 1.55;
+  transition: background 2.5s ease;
 }
+/* The night itself shifts: each watch is a step lighter, and dawn
+ * brings the first warm light up from the horizon. */
+body[data-watch="1"] { background: #0d0f13; }
+body[data-watch="2"] { background: #0e1117; }
+body[data-watch="3"] { background: #10131b; }
+body[data-watch="4"] { background: #131722; }
+body[data-watch="5"] { background: #161a26; }
+body[data-watch="6"] { background: linear-gradient(180deg, #1b1e26 0%, #241f16 78%, #33270f 100%); }
+body[data-node="title"] #deskbar { visibility: hidden; }
 #app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
 
 /* ---- top bar ---- */
@@ -30,14 +40,14 @@ body {
   border-bottom: 1px solid #2b2c30;
 }
 #brand { font-size: 15px; letter-spacing: 2px; color: #d9a441; white-space: nowrap; }
-#brandsub { display: block; font-size: 11px; letter-spacing: 1px; color: #8f8a7c; }
+#brandsub { display: block; font-size: 12px; letter-spacing: 1px; color: #8f8a7c; }
 #watchlabel { font-size: 13px; color: #b9b2a0; font-style: italic; white-space: nowrap; }
 #deskbar { display: flex; gap: 6px; margin-left: auto; }
 .deskbtn, #docclose {
   font-family: inherit; font-size: 13px; cursor: pointer;
   background: #1d1e22; color: #e8e2d4;
   border: 1px solid #3a3b40; border-radius: 4px;
-  padding: 7px 10px; min-height: 36px;
+  padding: 7px 10px; min-height: 44px;
 }
 .deskbtn:hover, #docclose:hover { border-color: #d9a441; color: #fff; }
 .deskbtn:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid #d9a441; outline-offset: 2px; }
@@ -47,7 +57,7 @@ body {
 #tcwrap { display: flex; align-items: center; gap: 4px; cursor: pointer; }
 #tcdisc {
   flex: 0 0 auto; margin: 0; padding: 4px 14px;
-  font-size: 11px; color: #767264; background: #101114;
+  font-size: 12px; color: #a39d8b; background: #101114;
   border-bottom: 1px solid #222328;
 }
 
@@ -56,7 +66,7 @@ body {
 #transcript { max-width: 700px; margin: 0 auto; }
 .line { margin: 0 0 12px; }
 .line .who {
-  display: block; font-size: 11px; letter-spacing: 2px;
+  display: block; font-size: 12px; letter-spacing: 2px;
   color: #8f8a7c; text-transform: uppercase; margin-bottom: 2px;
 }
 .line.narr { color: #cfc8b6; }
@@ -76,7 +86,7 @@ body {
   text-align: center; margin: 18px 0 14px;
 }
 .line.watchhead {
-  font-size: 12px; letter-spacing: 3px; color: #767264;
+  font-size: 12px; letter-spacing: 3px; color: #a39d8b;
   text-transform: uppercase; text-align: center; margin: 16px 0 12px;
 }
 .logdoc {
@@ -85,16 +95,19 @@ body {
 .logdoc h3 { margin: 0 0 8px; font-size: 13px; letter-spacing: 2px; color: #d9a441; font-weight: normal; }
 .logdoc p { margin: 0 0 8px; font-style: italic; }
 .logdoc p:last-child { margin-bottom: 0; }
-.logdoc p.gap { color: #767264; }
+.logdoc p.gap { color: #a39d8b; }
 
 /* ---- choices ---- */
 #choices {
   flex: 0 0 auto;
   display: flex; flex-direction: column; gap: 8px;
-  max-height: 46%; overflow-y: auto;
+  max-height: 58%; overflow-y: auto;
   padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
   background: #101114; border-top: 1px solid #2b2c30;
 }
+/* While the footer can still scroll, a warm shadow at its foot
+ * says so. Set from main.js whenever the choices render or move. */
+#choices.more { box-shadow: inset 0 -22px 18px -16px rgba(217, 164, 65, 0.65); }
 #choices .inner { max-width: 700px; margin: 0 auto; width: 100%; display: flex; flex-direction: column; gap: 8px; }
 .choice {
   font-family: inherit; font-size: 15px; text-align: left; cursor: pointer;
@@ -106,10 +119,30 @@ body {
 .choice .src { display: block; font-size: 12px; color: #8f8a7c; font-style: italic; margin-top: 2px; }
 .choice.go { border-color: #6b5a2e; background: #211d13; }
 .choice.gate { border-color: #57534a; }
-.choice.write { border-left: 3px solid #d9a441; }
+.choice.write { border-left: 3px solid #d9a441; padding-top: 9px; padding-bottom: 9px; }
+/* At the dawn writing the choice set is the game: give the footer
+ * room to show it whole at embed sizes. */
+body[data-node="write"] #choices { max-height: 84%; }
+/* Short viewports (e.g. a 960x540 embed): the fullest choice stack
+ * (six in the Rook questioning) overran the 58% footer cap by 4px
+ * and clipped the last button below the fold. Trim footer padding
+ * and gaps so the whole stack fits at first sight. Taller viewports,
+ * including the real 960x600 embed, are untouched. */
+@media (max-height: 560px) {
+  #choices { padding-top: 10px; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+  #choices .inner { gap: 6px; }
+}
+.choice.locked { opacity: 0.55; cursor: not-allowed; border-style: dashed; }
+.choice .newtag {
+  display: inline-block; font-size: 11px; letter-spacing: 1px;
+  color: #d9a441; border: 1px solid #6b5a2e; border-radius: 3px;
+  padding: 0 5px; margin-left: 9px; vertical-align: 2px;
+}
+.warn { margin: 0; font-size: 13.5px; color: #d9a08a; }
 #writehead { max-width: 700px; margin: 0 auto; width: 100%; }
 #writehead h2 { font-size: 17px; font-weight: normal; color: #d9a441; margin: 0 0 2px; letter-spacing: 1px; }
 #writehead p { margin: 0; font-size: 14px; color: #b9b2a0; }
+#writehead .wicknote { font-size: 13px; color: #a79fd0; font-style: italic; margin-top: 3px; }
 
 /* ---- document overlay ---- */
 #docoverlay {
@@ -137,7 +170,7 @@ body {
   .deskbtn { padding: 6px 7px; font-size: 12px; }
   #volume { width: 64px; }
   #stage { padding: 12px 10px 8px; }
-  #choices { max-height: 52%; }
+  #choices { max-height: 64%; }
 }
 
 </style>
@@ -151,6 +184,7 @@ body {
       <button type="button" class="deskbtn" data-doc="daylog">Day log</button>
       <button type="button" class="deskbtn" data-doc="weather">Weather note</button>
       <button type="button" class="deskbtn" data-doc="tally">Tally sheet</button>
+      <button type="button" class="deskbtn" data-doc="routecard">Route card</button>
     </nav>
     <div id="settings">
       <label id="volwrap">Sound
@@ -201,7 +235,13 @@ body {
  *  - Every field has an allowlist of exact values (bands, never raw
  *    numbers, never text a player typed).
  *  - An event must carry exactly its allowlisted fields: no missing,
- *    no extras. Anything else is discarded by the validator.
+ *    no extras. Anything else is discarded by the validator. The one
+ *    exception is a field declared OPTIONAL, written
+ *    { values: [...], optional: true } instead of a plain array: it
+ *    may be absent (builds shipped before the field existed send
+ *    events without it, and those events must keep validating), but
+ *    when present its value must be on the allowlist. A plain array
+ *    always means a required field.
  *  - The envelope carries no PII: no IP, no user agent, no account id,
  *    no persistent identifier. `session` is random per page load.
  */
@@ -326,6 +366,46 @@ body {
    * rows separately and excludes them from every audience figure.
    * Absence means real traffic; false is not a legal value. */
 
+  /* Site click telemetry (added 2026-11-15, Jeffrey's direction:
+   * thoughtcrime.ai page views already exist in Cloudflare Web
+   * Analytics, but clicks were not measured anywhere, so the site
+   * joins this same pipe). The registry key 'thoughtcrime-ai-site'
+   * below is not a game; it is the studio site, sharing the envelope,
+   * the validator, and the store so the click funnel reads against
+   * the same denominator discipline as play. Three events:
+   *   site_page_view      {path, referrer_host}  one per page load
+   *   site_outbound_click {destination_host, source_path}
+   *   site_cta_click      {page, cta}  game landing pages only
+   * SITE_PATHS are the site's canonical paths (extensionless, no
+   * trailing slash): the site snippet normalizes the browser path
+   * before sending, and a path outside this list is rejected whole,
+   * so a new page joins the list deliberately, never silently.
+   * The host fields are coarse buckets computed on the client from
+   * the raw hostname, the same treatment the server gives geography:
+   * a referrer or destination is reported as a family ('itch.io',
+   * 'youtube', 'search', ...), and the raw host never leaves the
+   * browser. CTA ids name the call to action, never the game; the
+   * event's own page field says which landing page it was. */
+  var SITE_PATHS = [
+    '/', '/brief', '/devlog',
+    '/devlog/a-death-at-meridian-reach-is-out',
+    '/devlog/a-second-death-at-meridian-reach',
+    '/devlog/blockreach-is-out',
+    '/devlog/the-copyists-gate-is-out',
+    '/devlog/the-door-was-the-game',
+    '/devlog/the-gatekeepers-road',
+    '/devlog/the-tolls-were-too-low',
+    '/games/a-death-at-meridian-reach',
+    '/games/blockreach',
+    '/games/the-copyists-gate',
+    '/games/the-idle-atlas',
+    '/games/the-toll-engine'
+  ];
+  var REFERRER_HOSTS = ['none', 'same-site', 'itch.io', 'google', 'youtube',
+                        'instagram', 'threads', 'bluesky', 'beehiiv', 'other'];
+  var DESTINATION_HOSTS = ['itch.io', 'instagram', 'threads', 'youtube', 'other'];
+  var SITE_CTAS = ['play-on-site', 'play-on-itch', 'brief-signup'];
+
   var COMMON_EVENTS = {
     session_start: {},
     session_end: { dur: DUR_BANDS },
@@ -408,8 +488,21 @@ body {
     },
     'a-death-at-meridian-reach': { // locked-room mystery: fill the board, file a verdict
       events: {
-        board_complete: {},
-        verdict_filed: { verdict: ['true-mechanism', 'wrong-room', 'sealed'] }
+        /* `case` (added 2026-11-15, Jeffrey's approval): the game's
+         * own activeCase identity as a string — '1' is Shift 1,
+         * '2' is Shift 2 (The Gatekeeper's Road). Optional on both
+         * events: every build shipped before 2026-11-15 sends
+         * board_complete with no fields and verdict_filed with
+         * verdict only, and those events must keep validating.
+         * The verdict allowlist also gains Shift 2's two outcomes
+         * ('true-crossing', 'record-in-part'): the client has
+         * emitted them since Shift 2 landed, the schema never
+         * learned them, and those filings were being discarded. */
+        board_complete: { case: { values: ['1', '2'], optional: true } },
+        verdict_filed: {
+          verdict: ['true-mechanism', 'wrong-room', 'sealed', 'true-crossing', 'record-in-part'],
+          case: { values: ['1', '2'], optional: true }
+        }
       }
     },
     'the-penultimate-inn': { // seven days, no fail state; the week is the arc
@@ -582,7 +675,7 @@ body {
       events: {
         watch_complete: { watch: ['1', '2', '3', '4', '5'] },
         gate_decision: { gate: ['maren', 'vane'], choice: ['opened', 'barred'] },
-        log_written: { ending: ['gate-closed', 'rook-carries-it', 'pell-named', 'sella-named', 'record-stays-open'] }
+        log_written: { ending: ['gate-closed', 'rook-carries-it', 'favor-named', 'pell-named', 'sella-named', 'record-stays-open'] }
       }
     },
     'the-drowned-inquest': { // mystery: press five witnesses, lay one accusation
@@ -639,12 +732,23 @@ body {
         run_end: { outcome: ['cleared', 'ended'], grade: ['s', 'a', 'b', 'c', 'd'], deaths: COUNT_BANDS }
       }
     },
+    'thoughtcrime-ai-site': { // the studio site itself (2026-11-15): page views + the click funnel, see SITE_* above
+      events: {
+        site_page_view: { path: SITE_PATHS, referrer_host: REFERRER_HOSTS },
+        site_outbound_click: { destination_host: DESTINATION_HOSTS, source_path: SITE_PATHS },
+        site_cta_click: { page: SITE_PATHS, cta: SITE_CTAS }
+      }
+    },
     'the-tollway': { // Wave 11 miniature open world: three days in a valley, then the aftermath
       events: {
         place_discovered: { place: ['aulbridge', 'new-bridge', 'old-bridge', 'wardens-tower', 'mill', 'shepherds-hollow', 'mere-chapel', 'smugglers-stair', 'grave-field', 'depot'] },
         stride_stage: { stage: ['1', '2', '3'] },
         filing_filed: { ending: ['filed-true', 'office-price', 'bell-rung', 'lapsed'] },
-        day_complete: { day: ['1', '2', '3'] }
+        day_complete: { day: ['1', '2', '3'] },
+        all_people_talked: {},
+        sheep_taken: { sheep_left: ['0', '1', '2', '3', '4', '5'] }, // Phase 3 (2026-11-14): the needs system's loss count
+        traveler_crossed: { via: ['toll', 'ford'] }, // Phase 4 (2026-11-15): a traveler crossed the river, and by which road
+        fight_resolved: { foe: ['wolf', 'shade', 'river-wight'], outcome: ['killed', 'driven-off', 'escaped', 'fell'] } // Phase 5 (2026-11-15): a fight ended, against what, and how
       }
     }
   };
@@ -702,6 +806,10 @@ body {
       PAUSE_OUTCOMES: PAUSE_OUTCOMES
     },
     CTX_KEYS: CTX_KEYS,
+    SITE: {
+      PATHS: SITE_PATHS, REFERRER_HOSTS: REFERRER_HOSTS,
+      DESTINATION_HOSTS: DESTINATION_HOSTS, CTAS: SITE_CTAS
+    },
     SERVER_FIELDS: {
       BROWSER_FAMILIES: BROWSER_FAMILIES,
       OS_FAMILIES: OS_FAMILIES,
@@ -1182,12 +1290,12 @@ body {
   var DOCUMENTS = {
     daylog: {
       title: 'The day log',
-      keeper: 'Written by Anselm Rook, day keeper, in his own hand.',
+      keeper: 'Written by Matthias Rook, day keeper, in his own hand.',
       lines: [
         '18:40. Fog coming in off the water, thick. Took the lamp down to the gate.',
         'No fog bell rung before the crossing. Gate opened on my own judgment.',
         'The courier Pell asked to cross with the mail cart and took the risk on his own head. Gate opened for him, cart away over the causeway.',
-        '20:15. The courier\'s horse came back alone, harness on, traces cut. No sign of the cart. No sign of the boy.',
+        '20:15. The courier\'s mare came back alone, harness on, traces cut clean. No sign of the cart. No sign of the boy.',
         'Fog still down at shift\'s end. Night keeper to write the outgoing log for the auditors at dawn.'
       ]
     },
@@ -1206,8 +1314,18 @@ body {
       keeper: 'The gate tally, kept by whoever works the gate. Every opening gets a mark.',
       lines: [
         'Tuesday, the night before last: carts over, 3. Log entries for Tuesday crossings: 2.',
+        'One cart crossed Tuesday that the day log never names. Unexplained counts have a way of mattering at dawn.',
         'Today: gate opened 19:05, one cart, mail. Horse returned alone 20:15.',
         'No other openings today. The gate has not moved since.'
+      ]
+    },
+    routecard: {
+      title: 'Pell\'s route card',
+      keeper: 'Left in the desk drawer from his last dry run, in Pell\'s own hand.',
+      lines: [
+        'North road, out and back. Stones to the far rail: two hundred and six. I count them when the fog is in, so the horse does not have to think.',
+        'If the fog comes down, wait it out. A late cart is a whole cart. A cart in the mud is neither.',
+        'Mum\'s birthday is the 9th. Flowers from the far side if the bonus lands. Do not let her say she does not want any.'
       ]
     }
   };
@@ -1226,7 +1344,7 @@ body {
       lines: [
         { who: 'narr', text: 'Kestrel Gate, on the north road out of the Reach. One gate, one causeway, one rule: no crossing after the fog bell, until the fog lifts.' },
         { who: 'narr', text: 'This afternoon the fog came in early. The day keeper opened the gate anyway and let a courier cross with the mail cart. The horse came back alone.' },
-        { who: 'narr', text: 'The auditors come at dawn. They want the outgoing log, written by the night keeper. That is you. What you write decides who carries it.' },
+        { who: 'narr', text: 'The auditors come at dawn. They want the outgoing log, written by the night keeper. That is you. What you write decides who carries the blame.' },
         { who: 'narr', text: 'One night. About twenty minutes. Everything you need is on the desk or at the gate.' }
       ]
     },
@@ -1234,8 +1352,9 @@ body {
     desk: {
       type: 'desk', next: 'w1_intro',
       intro: [
-        { who: 'narr', text: 'The gatehouse is warm and smells of lamp oil. On the desk: the day log, a weather note, and the tally sheet.' },
-        { who: 'narr', text: 'A keeper reads before he does anything else. Read the day log first. The other two will still be here all night, and you can come back to any of them whenever you like.' }
+        { who: 'narr', text: 'The gatehouse is warm and smells of lamp oil. A bucket by the door catches the roof leak, steady as a clock. The office has been promising a repair since spring.' },
+        { who: 'narr', text: 'On the desk: the day log, a weather note, and the tally sheet. In the drawer, the route card Pell left from his last dry run. You have taken this desk from Matthias Rook for six years. His hand is in every book in the room.' },
+        { who: 'narr', text: 'Read before you do anything else. Read the day log first. The other two will still be here all night, and you can come back to any of them whenever you like. And hear people out tonight: at dawn you can only write an account you actually hold.' }
       ]
     },
 
@@ -1251,8 +1370,9 @@ body {
       type: 'choice', next: 'w1_gate',
       intro: [
         { who: 'narr', text: 'A young woman stands in the fog with a lantern and no coat. Maren, the courier\'s sister. Half the Reach knows her by sight.' },
-        { who: 'maren', text: 'You are the night keeper. They said the night keeper would know. My brother went over this afternoon and his horse came back without him.' },
-        { who: 'narr', text: 'A keeper learns what the log leaves out by asking. Ask her what you need to know.' }
+        { who: 'maren', text: 'You\'re the night keeper. They said you\'d know. My brother went over this afternoon and his horse came back without him.' },
+        { who: 'narr', text: 'A keeper learns what the log leaves out by asking. Ask her what you need to know.' },
+        { who: 'maren', text: 'And when we\'ve talked, I\'m asking you to let me over. I know the causeway stones by count and I have a lantern.' }
       ],
       options: [
         {
@@ -1260,12 +1380,12 @@ body {
           sets: ['heard_maren'],
           lines: [
             { who: 'maren', text: 'Pell is nineteen. He has run the mail since he was fifteen and he is careful, whatever the day log says. He is afraid of that causeway in fog. All the couriers are. You can hear the water under it and you cannot see your own horse\'s head.' },
-            { who: 'maren', text: 'He would not ask to cross in fog. I am telling you that first because the log will tell you different, and the log is wrong.' }
+            { who: 'maren', text: 'He would not ask to cross in fog. I\'m telling you that first because the log will tell you different, and the log is wrong. He owed Vane money, keeper. That hangs over all of it.' }
           ]
         },
         {
           id: 'maren_debt', kind: 'ask', label: 'Ask about the debt',
-          sets: ['heard_debt'],
+          requires: 'heard_maren', sets: ['heard_debt'],
           lines: [
             { who: 'maren', text: 'He owes Vane money. Cards, if you can believe it, a boy who never had two coins to knock together. Vane has been patient about it in the way that costs more later.' },
             { who: 'maren', text: 'Today\'s run carried a bonus. Far-side delivery before dark pays double. It would have cleared him. I told him the fog would take the bonus and maybe him with it. He said Vane\'s patience was worse than fog.' }
@@ -1275,7 +1395,7 @@ body {
           id: 'maren_horse', kind: 'ask', label: 'Ask about the horse',
           sets: ['heard_horse'],
           lines: [
-            { who: 'maren', text: 'The horse came back with its harness on and the traces cut clean. A horse does not cut its own traces, keeper.' },
+            { who: 'maren', text: 'The mare came back with her harness on and the traces cut clean. A horse does not cut its own traces, keeper.' },
             { who: 'maren', text: 'Either the cart went over and Pell cut her free so she would not go with it, or somebody else held a knife out there. I know which one I can live with. I am going to find out which one is true.' }
           ]
         },
@@ -1333,7 +1453,7 @@ body {
           id: 'sella_rook', kind: 'ask', label: 'Ask about Rook',
           sets: ['sella_rook'],
           lines: [
-            { who: 'sella', text: 'Anselm Rook is not a bad man, which is the trouble with him. Last spring he asked me to leave a late crossing out of the bell book, a friend of his, a cart that came over after the ring. I told him the book is the book.' },
+            { who: 'sella', text: 'Matthias Rook is not a bad man, which is the trouble with him. Last spring he asked me to leave a late crossing out of the bell book, a friend of his, a cart that came over after the ring. I told him the book is the book.' },
             { who: 'sella', text: 'He did not hold it against me. He just stopped asking me, and started writing around me instead. Today he wrote around my bell altogether.' }
           ]
         },
@@ -1342,7 +1462,7 @@ body {
           sets: ['sella_causeway'],
           lines: [
             { who: 'sella', text: 'The causeway floods at the far end first, by the broken rail. A cart that leaves the stones there goes into the mud and the tide does the rest. If the boy got that far, the cart is in the mud and he cut the horse free to save her.' },
-            { who: 'sella', text: 'If he did not get that far, then he turned back into the fog and the fog kept him. I have rung for this road forty years. The fog does not give back what it takes in the same shape it took it.' }
+            { who: 'sella', text: 'If he did not get that far, then he turned back into the fog and the fog kept him. I have rung for this road forty years. Nobody the fog takes comes back in the shape they left in.' }
           ]
         },
         {
@@ -1372,7 +1492,7 @@ body {
           id: 'vane_debt', kind: 'ask', label: 'Ask about Pell\'s debt',
           sets: ['heard_vane'],
           lines: [
-            { who: 'vane', text: 'The boy owed me, yes. I carried him longer than most would. Cards. They all owe for cards in the end.' },
+            { who: 'vane', text: 'The boy owed me, yes. I carried him longer than most would. Cards. Half the couriers on this road owe me for cards, and the boy owed longest.' },
             { who: 'vane', text: 'But hear me, keeper. Today\'s bonus would have cleared him whole. He knew it. He begged Rook for that gate, begged like a man who could see the far side of his troubles. Whatever Rook wrote about the asking, that much is gospel.' }
           ]
         },
@@ -1385,11 +1505,11 @@ body {
           ]
         },
         {
-          id: 'vane_tally', kind: 'ask', label: 'Ask about the night before last',
+          id: 'vane_tally', kind: 'ask', label: 'Ask about the unlogged cart on Tuesday',
           requires: 'read_tally', sets: ['vane_confronted'],
           lines: [
             { who: 'narr', text: 'His hands stop moving. That is the whole answer, and he knows you saw it.' },
-            { who: 'vane', text: 'The tally sheet. Yes. Rook keeps a tidy sheet, I will give him that. One cart, keeper, one time, and a consideration paid for the quiet of it. These things are done between keepers and carters since before you had the coat.' },
+            { who: 'vane', text: 'The tally sheet. Yes. Rook keeps a tidy sheet, I will give him that. One cart, keeper, one time, and money paid to keep it out of the log. These things are done between keepers and carters since before you had the coat.' },
             { who: 'vane', text: 'I am not confessing to your book. I am telling you the road runs on favors, and a log that says so will make enemies of everyone who keeps it running. Write what you like. Write it knowing that.' }
           ]
         },
@@ -1405,7 +1525,8 @@ body {
     w3_gate: {
       type: 'gate', gate: 'vane', next: 'w4_intro',
       intro: [
-        { who: 'narr', text: 'His cart stands loaded in the fog, horse stamping. The rule is the same rule it was at the first watch. The man is not the same man.' }
+        { who: 'narr', text: 'His cart stands loaded in the fog, horse stamping. The rule is the same rule it was at the first watch. The man is not the same man.' },
+        { who: 'narr', text: 'If he goes, the one man who can speak to Tuesday goes with him, and the auditors will find an empty yard. If he stays, he stays in your yard, angry, where the auditors can see him.' }
       ],
       options: [
         {
@@ -1429,7 +1550,7 @@ body {
       type: 'lines', next: 'w4_rook',
       lines: [
         { who: 'narr', text: '02:30. The fourth watch. A figure comes down the hill path from the keepers\' cottages, no lantern, walking the dark he knows by heart.' },
-        { who: 'narr', text: 'Anselm Rook. The day keeper. The man whose hand wrote the log on your desk.' }
+        { who: 'narr', text: 'Matthias Rook. The day keeper. The man whose hand wrote the log on your desk.' }
       ]
     },
 
@@ -1437,7 +1558,7 @@ body {
       type: 'choice', next: 'w5_intro',
       intro: [
         { who: 'rook', text: 'Could not sleep. Kept seeing the horse come up the road. You have read my log, then. It is all in the log, keeper. I wrote it plain.' },
-        { who: 'narr', text: 'You have heard a night full of people. Lay what you have in front of him, one thing at a time, and watch the story move.' }
+        { who: 'narr', text: 'You have heard a night full of people. Lay what you have in front of him, one thing at a time, and watch the story move. What you can put to him depends on what you heard tonight. There is more in him than the first answer. Keep going.' }
       ],
       options: [
         {
@@ -1449,29 +1570,39 @@ body {
           ]
         },
         {
+          id: 'rook_years', kind: 'ask', label: 'Ask how long he has kept this gate',
+          sets: ['rook_years'],
+          lines: [
+            { who: 'rook', text: 'Eleven years at this desk. You have had the nights for six of them, and never once asked me a question you did not need. So ask this one plainly too.' },
+            { who: 'rook', text: 'I was proud of this gate. That is the rotten part. A proud man writes a log that protects the gate, and tells himself he is protecting the road.' }
+          ]
+        },
+        {
           id: 'rook_bell', kind: 'ask', label: 'Put Sella\'s account to him',
           requires: 'heard_sella', sets: ['rook_admits_bell'],
           lines: [
             { who: 'narr', text: 'You tell him: the bell book says two rings, a quarter to seven and seven, in ink, written as she rang them. He looks at the desk for a long time.' },
             { who: 'rook', text: 'The first one, I will swear I never heard. The wind, the lamp, I do not know. The second one...' },
-            { who: 'rook', text: 'I heard the second one. God help me. I was standing at the gate with my hand on the bar and I heard it, and the boy was looking at me, and I lifted the bar anyway. Write that I am a liar in my own log before you write that I am deaf. At least the lying was mine.' }
+            { who: 'narr', text: 'The weather note on your desk says the wind was none, all evening. You let the excuse sit where he put it.' },
+            { who: 'rook', text: 'I heard the second one. God help me. I was standing at the gate with my hand on the bar and I heard it, and the boy was looking at me, and I lifted the bar anyway. Write that I am a liar in my own log before you write that I am deaf. At least the lying was mine.' },
+            { who: 'rook', text: 'Last spring I asked Sella to leave a crossing out of her book, and she refused me to my face. I should have learned the road from her.' }
           ]
         },
         {
           id: 'rook_asking', kind: 'ask', label: 'Put the asking to him',
-          requires: 'rook_admits_bell', sets: ['rook_admits_asking'],
+          requiresAny: ['rook_admits_bell', 'heard_maren', 'heard_vane'], sets: ['rook_admits_asking'],
           lines: [
-            { who: 'rook', text: 'You wrote that he took the risk on his own head. His sister says he was afraid of the causeway. Vane says he begged. Which is it, Anselm?' },
+            { who: 'narr', text: 'You put it to him. The log says Pell took the risk on his own head. His sister says he was afraid of the causeway. Vane says he begged. Which is it, Matthias?' },
             { who: 'rook', text: 'He begged. That is the worst of it and I have been carrying it since the horse came back. He begged me, keeper to courier, boy I have known since he was small, and I said yes, and then I wrote that he took the risk on himself, as if a begged-for yes is the same as a choice.' },
             { who: 'rook', text: 'It is not the same. I knew it when I wrote it. A man who begs is asking you to carry it with him. I carried it as far as the gate and then I put it all on him, in ink.' }
           ]
         },
         {
           id: 'rook_cart', kind: 'ask', label: 'Put the tally sheet to him',
-          requires: 'rook_admits_asking', sets: ['rook_admits_cart'],
+          requires: 'read_tally', requiresAny: ['rook_admits_asking', 'vane_confronted', 'heard_sella'], sets: ['rook_admits_cart'],
           lines: [
             { who: 'narr', text: 'You lay the tally sheet on the desk. Three carts Tuesday. Two entries in the log. You do not say a word.' },
-            { who: 'rook', text: 'Vane paid me. Not for Pell, never for Pell, I would cut my hand off first. Tuesday night, his cart, no entry, money in my coat. It was not the first time I have been paid for quiet, but it was the first time I hated the coat.' },
+            { who: 'rook', text: 'Vane paid me. Not for Pell, never for Pell, I would cut my hand off first. Tuesday night, his cart, no entry, money in my coat. The gatehouse roof leaked all winter and the office would not pay, and I told myself the money was for the roof. It was for the quiet. It was always for the quiet.' },
             { who: 'rook', text: 'When the auditors read that sheet they will hang Tuesday and today on the same nail, and they will not be wrong to. Write it how it was. I am done writing around things.' }
           ]
         },
@@ -1487,14 +1618,15 @@ body {
     w5_intro: {
       type: 'lines', next: 'w5_runner',
       lines: [
-        { who: 'narr', text: '04:00. The last watch. Boots on the causeway stones, young and quick, and a clerk\'s satchel banging at a hip. The auditors send their runner ahead of them, the way weather sends a first cold gust.' }
+        { who: 'narr', text: '04:00. The last watch. Boots on the headland path, young and quick, and a clerk\'s satchel banging at a hip. The auditors send their runner ahead of them, the way weather sends a first cold gust.' },
+        { who: 'narr', text: 'The runners come down the headland path, above the fog. The causeway rule was never theirs to break.' }
       ]
     },
 
     w5_runner: {
       type: 'choice', next: 'dawn_intro',
       intro: [
-        { who: 'wick', text: 'Wick, clerk to the auditors. I ride ahead with the questions so the log can answer them standing up, as my master says. Three questions, keeper, the same three the whole Reach is asking.' },
+        { who: 'wick', text: 'I\'m Wick, clerk to the auditors. I ride ahead with the questions so the log can answer them standing up, as my masters say. Three questions, keeper, the same three the whole Reach is asking.' },
         { who: 'wick', text: 'You can answer me now, or the log can answer at dawn. The log is the one they keep. And a word between us: my masters read tally sheets too. They always read the tally sheet.' },
         { who: 'narr', text: 'Whatever you write is what the record says. That is the whole of your job tonight, and it is nearly dawn.' }
       ],
@@ -1510,7 +1642,7 @@ body {
           id: 'wick_asking', kind: 'ask', label: 'Hear the second question: the asking',
           sets: ['wick_asking'],
           lines: [
-            { who: 'wick', text: 'Second. Did the courier ask to cross, or was he sent? A boy who asks is one kind of dead, if he is dead. A boy who was sent is another. The auditors are particular about the difference, and so is his sister.' }
+            { who: 'wick', text: 'Second. Did the courier ask to cross, or did he cross without asking? His sister says he\'d never ask in fog. The day log says he asked and took the risk on himself. A boy who asks is one kind of dead, if he is dead. A boy let through unasked is another. The auditors are particular about the difference, and so is his sister.' }
           ]
         },
         {
@@ -1533,7 +1665,8 @@ body {
       type: 'lines', next: 'write',
       lines: [
         { who: 'narr', text: '05:30. The fog is thinning at the edges. Somewhere up the hill a door closes: the auditors, on their way down.' },
-        { who: 'narr', text: 'The outgoing log lies open on the desk. Three entries are yours to write: the bell, the asking, and the cart the log never named. You can only write an account you actually hold, from the desk or from the night. Choose what the record says.' }
+        { who: 'narr', text: 'The outgoing log lies open on the desk. Three entries are yours to write: the bell, the asking, and the cart the log never named. You can only write an account you actually hold, from the desk or from the night. Choose what the record says.' },
+        { who: 'narr', text: 'These are the same three questions Wick carried down the hill, and the auditors read them in this order: the bell first, then the asking, then the cart. Each wording below is an account, and the log prints the one you pick, as written.' }
       ]
     },
 
@@ -1572,7 +1705,7 @@ body {
       options: [
         { id: 'ask_begged', stance: 'asked', requires: 'rook_admits_asking', source: 'Rook\'s own admission, given in the night',
           label: 'He begged to cross, and the keeper said yes',
-          logLine: 'The courier begged to cross, for the bonus that would have cleared his debt, and the day keeper said yes. A begged-for yes is not the same as a choice, and this log will not call it one.' },
+          logLine: 'The courier begged to cross, and the day keeper said yes, knowing the boy was afraid of the causeway. A begged-for yes is not the same as a choice, and this log will not call it one.' },
         { id: 'ask_asked_log', stance: 'asked', source: 'The day log, as Rook wrote it',
           label: 'He asked to cross and took the risk on himself',
           logLine: 'The courier asked to cross with the mail cart and took the risk on his own head.' },
@@ -1581,7 +1714,7 @@ body {
           logLine: 'The courier begged to cross. The run carried a bonus that would have cleared his debt to the carter Vane, and he wanted it badly enough to ask in fog.' },
         { id: 'ask_notasked', stance: 'not-asked', requires: 'heard_maren', source: 'Maren\'s account, at the gate',
           label: 'He did not ask. He was afraid of the causeway',
-          logLine: 'The courier did not ask to cross. He was afraid of the causeway in fog, as all the couriers are, and this log finds no asking in him.' },
+          logLine: 'The courier did not ask to cross. He was afraid of the causeway in fog, as all the couriers are, and this log finds that he did not ask.' },
         { id: 'ask_open', stance: 'open', source: 'Your own hand',
           label: 'The record does not settle the asking',
           logLine: 'The record does not settle whether the courier asked to cross. The accounts disagree, and this log will not choose between them.' }
@@ -1592,8 +1725,8 @@ body {
       prompt: 'The tally counts a crossing the day log never named. What does the outgoing log say?',
       options: [
         { id: 'cart_favor_tally', stance: 'favor', requires: 'read_tally', source: 'The tally sheet, on your desk',
-          label: 'A cart crossed unlogged, a favor by the day keeper',
-          logLine: 'On Tuesday night a cart crossed with no entry in the log, a favor by the day keeper to the carter Vane. The tally sheet counts it even though the log does not.' },
+          label: 'A cart crossed unlogged on Tuesday night',
+          logLine: 'On Tuesday night a cart crossed with no entry in the log. The tally counts three carts over, and the log names two. This log names the gap, and leaves the reason for it to the auditors.' },
         { id: 'cart_favor_admission', stance: 'favor', requires: 'rook_admits_cart', source: 'Rook\'s own admission, given in the night',
           label: 'The day keeper took money for an unlogged crossing',
           logLine: 'On Tuesday night the day keeper took money from the carter Vane for a crossing he did not log. He admitted it in this gatehouse, in the night, to the keeper writing this.' },
@@ -1605,7 +1738,7 @@ body {
           logLine: null },
         { id: 'cart_open', stance: 'open', requires: 'read_tally', source: 'Your own hand',
           label: 'The record does not settle the unlogged crossing',
-          logLine: 'The tally counts a crossing the log does not name. This log cannot settle it and says so.' }
+          logLine: 'The tally counts a crossing the log does not name, and this log cannot settle it.' }
       ]
     }
   ];
@@ -1618,7 +1751,8 @@ body {
       body: [
         'The auditors read the outgoing log at your desk, and then they read the tally sheet, the way Wick said they would. It took them less than a minute to find Tuesday.',
         'A log that backs the day keeper on the bell and says nothing about the cart is not a mistake. They have a word for it, and the word ends the gate. The bar comes off its hinges that same week. The causeway keeps its fog and loses its keeper, and carts go the long way round the headland until someone in an office decides the Reach can be trusted again.',
-        'Rook is struck off beside you. Whatever you meant to protect, the sheet protected nobody. It only chose the ground you both fell on.'
+        'Rook is struck off beside you. Whatever you meant to protect, the sheet protected nobody. It only chose the ground you both fell on.',
+        'Of Pell there is still no word. The inquiry will ask about him in rooms you will never see, and answer itself the same way.'
       ]
     },
     'rook-carries-it': {
@@ -1626,7 +1760,18 @@ body {
       body: [
         'The auditors read the log twice. The second time, one of them walks up the hill to the bell tower and comes back with Sella\'s book under his arm, and the two books agree with yours and not with Rook\'s.',
         'Rook is struck from the gate service before noon. He hands in the day coat at your desk and does not argue. At the door he says the log was the first true thing written about him in years, and that he wrote half of it himself, in the night, out loud. Then he walks up the hill to tell Pell\'s mother before the office can.',
-        'You keep the gate. The bell rings out over the causeway that evening, on time, and the sound carries a long way in the clear air.'
+        'You keep the gate. The bell rings out over the causeway that evening, on time, and the sound carries a long way in the clear air.',
+        'Of Pell there is still no word. Rook walks up the hill to tell his mother himself, before the office can. Whatever the fog has, it keeps it a while longer.'
+      ]
+    },
+    'favor-named': {
+      title: 'THE FAVOR IS NAMED',
+      body: [
+        'The auditors read the outgoing log, and then they read the tally sheet, and for once the two books tell the same story about Tuesday: a cart crossed, no entry was made, and the night keeper has written the gap down in ink where it cannot be smoothed away.',
+        'That is enough to end Rook\'s time on the day gate. Not struck off in disgrace, not yet. Suspended, and sent up the hill to wait while the office decides what a paid silence is worth. He hands in the day coat without arguing. A man who has been paid for quiet knows what it sounds like when the quiet runs out.',
+        'Whatever else the log left open, the bell, the asking, stays open with it. But the cart is named now, and a named thing can be carried by the man who did it, instead of by whoever the office finds convenient.',
+        'At the change of shift he stops at your desk. "You wrote it the way it was," he says. "That is a new experience for this gatehouse." Then he goes up the hill, the day coat folded over his arm like something that belongs to somebody else now.',
+        'Of Pell there is still no word. Under the questions about carts and bells, his name stays at the top of the file, unanswered.'
       ]
     },
     'pell-named': {
@@ -1634,23 +1779,27 @@ body {
       body: [
         'The auditors are pleased with the log. It is tidy. The bell was not rung, the boy asked, the boy took the risk on his own head. A closed account, signed by the night.',
         'Rook keeps the day gate. Sella keeps her bell, though the log has marked her book as the one that was wrong, and she knows it, and she will ring over this road for years with that written under her name. And Pell, wherever the fog has him, carries the whole of it, because a missing boy cannot hand any of it back.',
-        'You keep the gate too. Some nights the fog comes in and you hear a horse on the stones that is not there, and you get up and check the bar, and the bar is fine, and that is the size of the rest of your life at this gate.'
+        'You keep the gate too. Some nights the fog comes in and you hear a horse on the stones that is not there, and you get up and check the bar, and the bar is fine, and that is the size of the rest of your life at this gate.',
+        'Nobody goes looking for Pell again until the tide turns. That is the size of what the log decided.'
       ]
     },
     'sella-named': {
       title: 'SELLA CARRIES IT',
       body: [
-        'The log says no bell was rung, and the auditors believe the log, because the log is what they came for. The bell book is taken as a keeper\'s fancy. Sella Wray is struck from the bell post she has held for forty years.',
-        'She comes down the hill one last time to give you the tower key. She does not rail. She says a bell is only a rope and a weight of iron, and a book is only as good as the next book believes it is. Then she goes up to her cottage, and the hill is quieter than it has any right to be.',
-        'Rook keeps the day gate. He does not meet your eye at the change of shift, either of you, ever again. The fog bell rings the next night, rung by a boy from the village who is still learning where the rope is.'
+        'The log says no bell was rung, and the auditors believe the log, because the log is what they came for. The bell book is taken as something the bell keeper made up. Sella Wray is struck from the bell post she has held for forty years.',
+        'She comes down the hill one last time to give you the tower key. She does not rail. She says a bell is only a rope and a weight of iron, and a book only counts if the next book believes it. Then she goes up to her cottage, and the hill is quieter than it has any right to be.',
+        'Rook keeps the day gate. Neither of you meets the other\'s eye at the change of shift, ever again. The fog bell rings the next night, rung by a boy from the village who is still learning where the rope is.',
+        'Of Pell there is still no word. The new bell boy rings at the wrong hour on his first night, and the sound goes over the water like a question nobody answers.'
       ]
     },
     'record-stays-open': {
       title: 'THE RECORD STAYS OPEN',
       body: [
         'The auditors read the log and find a careful document that settles less than they hoped. They are not angry. They are worse than angry: they take the day log, the tally sheet, the bell book, and your outgoing log away in a satchel, and the inquiry goes to the office, where it will be settled by people who were not in the fog.',
-        'Rook keeps the gate on sufferance. Sella keeps her bell. Nobody is struck off and nobody is cleared, and Pell\'s name stays in the open file, which is the office\'s way of saying a thing is not finished with anyone yet.',
-        'You keep the night. It is not the worst ending a log can have. It is only the one where the writing stops being yours.'
+        'Rook keeps the gate for now, under warning, and only just. Sella keeps her bell. Nobody is struck off and nobody is cleared, and Pell\'s name stays in the open file, which is the office\'s way of saying a thing is not finished with anyone yet.',
+        'You keep the night. It is not the worst ending a log can have. It is only the one where the writing stops being yours.',
+        'Wick stays until the stove goes cold. "For what it is worth," he says at the door, "I have carried worse logs than yours up that hill. I have carried better ones too." Then the fog takes him, the way it takes everything here, without comment.',
+        'Pell\'s name stays in the open file. An open file is not an answer. It is a promise that somebody, someday, has to go on asking.'
       ]
     }
   };
@@ -1662,18 +1811,43 @@ body {
     var slug;
     if (bell === 'not-rung' && cart === 'omitted') slug = 'gate-closed';
     else if (bell === 'rung' && cart === 'favor') slug = 'rook-carries-it';
+    else if (cart === 'favor') slug = 'favor-named';
     else if (bell === 'not-rung' && asking === 'asked') slug = 'pell-named';
     else if (bell === 'not-rung') slug = 'sella-named';
     else slug = 'record-stays-open';
+
+    var body = ENDINGS[slug].body.slice();
+
+    // Evidence strength counts: an admission in the log is heavier
+    // than a sheet, and the resolver says so.
+    if (cart === 'favor' && (slug === 'rook-carries-it' || slug === 'favor-named')) {
+      if (state.log.cart.id === 'cart_favor_admission') {
+        body.push('It is Rook\'s own admission that does it, in the end. Paper can be argued with. A man\'s own words, written down the same night he said them, cannot.');
+      } else if (state.log.cart.id === 'cart_favor_tally') {
+        body.push('It is the sheet that does it, in the end. Three marks against two entries, in the day keeper\'s own hand. Paper can be argued with, but arithmetic is harder to argue with.');
+      }
+    }
+    // The asking entry is read on its own weight in the open endings.
+    if (slug === 'favor-named' || slug === 'record-stays-open') {
+      if (state.log.asking && state.log.asking.id === 'ask_begged') {
+        body.push('The asking entry is the one the auditors read twice. A begged-for yes, set down in ink, is hard to read as anything but what it was.');
+      } else if (asking === 'not-asked') {
+        body.push('The asking entry stands on Maren\'s word alone, and the office will weigh it the way offices weigh a sister\'s word. It is in the book anyway. That is what books are for.');
+      }
+    }
 
     var epilogues = [];
     if (state.gate.maren === 'opened') {
       epilogues.push('Maren came back over the causeway as the light came up, lantern dead, coat stiff with mud to the knee. She found the cart at the far end, broken against the rail, and Pell\'s scarf caught on the rail above the tide line. No more than that. She stood in your doorway and told you the way a person reports weather, and then she sat down by the stove and did not cry until the auditors had gone.');
     } else {
-      epilogues.push('Maren waited in the porch all night, facing the door. At dawn she walks the headland road the long way round to look for her brother, because the gate would not open for her and the office has no news it can give her. She does not thank you for keeping her safe. She may never know what to thank you for, or blame you for, and neither do you.');
+      epilogues.push('Maren waited in the porch all night, facing the door. At dawn she walked the headland road the long way round to look for her brother, because the gate would not open for her and the office had no news it could give her. She did not thank you for keeping her safe. She may never know what to thank you for, or blame you for, and neither do you.');
     }
     if (state.gate.vane === 'opened') {
-      epilogues.push('Vane is gone. His cart crossed in the third watch and the far side has him now, and whatever the auditors want to ask him about Tuesday will have to wait for a man who is in no hurry to be asked. Your log names his favor. His absence names the rest.');
+      var vaneGone = 'Vane is gone. His cart crossed in the third watch and the far side has him now, and whatever the auditors want to ask him about Tuesday will have to wait for a man who is in no hurry to be asked.';
+      if (cart === 'favor') vaneGone += ' Your log names his favor, so the asking will happen on paper if it never happens in a room.';
+      else if (cart === 'omitted') vaneGone += ' Your log says nothing about Tuesday, so on paper there is nothing to ask him at all.';
+      else vaneGone += ' Your log leaves Tuesday unsettled, and an unsettled line follows a man home eventually.';
+      epilogues.push(vaneGone);
     } else {
       epilogues.push('Vane is in your yard when the auditors come down, unhitching nothing, standing by his cart with his hat in his hands. They take him into the gatehouse to talk about the tally sheet, and he goes the way a man goes when the paper has already said it all.');
     }
@@ -1687,7 +1861,7 @@ body {
     return {
       slug: slug,
       title: ENDINGS[slug].title,
-      body: ENDINGS[slug].body.slice(),
+      body: body,
       epilogues: epilogues,
       logLines: logLines
     };
@@ -1739,6 +1913,7 @@ body {
       return node.options.filter(function (o) {
         if (o.kind === 'ask' && askedHere[o.id]) return false;
         if (o.requires && !has(state, o.requires)) return false;
+        if (o.requiresAny && !o.requiresAny.some(function (f) { return has(state, f); })) return false;
         return true;
       });
     }
@@ -1753,6 +1928,25 @@ body {
     state.flags['read_' + docKey] = true;
     var lines = [{ who: 'doc', text: d.title.toUpperCase() + '. ' + d.keeper }];
     d.lines.forEach(function (l) { lines.push({ who: 'doc', text: l }); });
+    // The tally is a living sheet: it counts the player's own night too.
+    if (docKey === 'tally') {
+      var mine = [];
+      if (state.gate.maren === 'opened') mine.push('the gate opened for Maren');
+      if (state.gate.vane === 'opened') mine.push('the gate opened for Vane\'s cart');
+      if (mine.length) {
+        lines.push({ who: 'doc', text: 'Tonight, in your own hand: ' + mine.join('; ') + '. The marks are fresh, and they are yours.' });
+      } else if (state.gate.maren || state.gate.vane) {
+        lines.push({ who: 'doc', text: 'Tonight, in your own hand: the gate opened for no one. The rule held.' });
+      }
+      if (has(state, 'vane_confronted') && !state.flags.reread_tally) {
+        state.flags.reread_tally = true;
+        lines.push({ who: 'narr', text: 'Read again after Vane, the gap has a shape now: one cart, one favor, one name left out.' });
+      }
+    }
+    if (docKey === 'daylog' && has(state, 'rook_admits_bell') && !state.flags.reread_daylog) {
+      state.flags.reread_daylog = true;
+      lines.push({ who: 'narr', text: 'Read again after Rook, the second line is the one he could not say out loud until the fourth watch: no bell rung. He heard it ring.' });
+    }
     return lines;
   }
 
@@ -1907,17 +2101,26 @@ body {
   var MELODY_DAWN = MELODY_NIGHT.slice(0, MELODY_NIGHT.length - 2).concat([
     [7, 0, 69, 2], [7, 2, 66, 1], [7, 3, 62, 1]
   ]);
+  /* Second statement of the night melody, varied in its second half
+   * so alternate loops do not repeat the first verbatim. Same motif,
+   * same register, a different way home. */
+  var MELODY_NIGHT_B = MELODY_NIGHT.slice(0, 10).concat([
+    [4, 0, 72, 2], [4, 2, 69, 1], [4, 3, 67, 1],
+    [5, 0, 65, 3], [5, 3, 69, 1],
+    [6, 0, 74, 2], [6, 2, 72, 1], [6, 3, 74, 1],
+    [7, 0, 69, 2], [7, 2, 67, 2]
+  ]);
 
   /* ---- voices (shared by live and offline graphs) ---- */
 
-  function padChord(ctx, dest, chord, t, dur) {
+  function padChord(ctx, dest, chord, t, dur, mood, phase) {
     var g = ctx.createGain();
     g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(0.055, t + 0.9);        // bow attack
-    g.gain.setValueAtTime(0.055, t + dur - 0.7);
+    g.gain.linearRampToValueAtTime(0.048, t + 0.9);        // bow attack
+    g.gain.setValueAtTime(0.048, t + dur - 0.7);
     g.gain.linearRampToValueAtTime(0, t + dur + 0.35);
     var f = ctx.createBiquadFilter();
-    f.type = 'lowpass'; f.frequency.value = 950; f.Q.value = 0.4;
+    f.type = 'lowpass'; f.frequency.value = mood === 'dawn' ? 1300 : 950; f.Q.value = 0.4;
     g.connect(f); f.connect(dest);
     chord.pad.forEach(function (m) {
       [-5, 4].forEach(function (cents) {
@@ -1930,6 +2133,14 @@ body {
       var sg = ctx.createGain(); sg.gain.value = 0.5;
       sub.connect(sg); sg.connect(g); sub.start(t); sub.stop(t + dur + 0.4);
     });
+    if (phase >= 1) {
+      // Later watches: a quiet octave shimmer over the top note,
+      // the arrangement gathering itself as the night deepens.
+      var top = ctx.createOscillator();
+      top.type = 'sine'; top.frequency.value = mf(chord.pad[chord.pad.length - 1] + 12);
+      var tg = ctx.createGain(); tg.gain.value = 0.16;
+      top.connect(tg); tg.connect(g); top.start(t); top.stop(t + dur + 0.4);
+    }
   }
 
   function bassNote(ctx, dest, midi, t, dur) {
@@ -1942,13 +2153,20 @@ body {
     g.gain.linearRampToValueAtTime(0, t + dur);
     o.connect(g); g.connect(dest);
     o.start(t); o.stop(t + dur + 0.05);
+    // A quiet triangle at the same pitch gives the sine a harmonic
+    // edge, so the low end survives small speakers.
+    var tri = ctx.createOscillator();
+    tri.type = 'triangle'; tri.frequency.value = mf(midi);
+    var tg = ctx.createGain(); tg.gain.value = 0.05;
+    tri.connect(tg); tg.connect(dest);
+    tri.start(t); tri.stop(t + dur + 0.05);
   }
 
-  function melodyNote(ctx, dest, midi, t, dur) {
+  function melodyNote(ctx, dest, midi, t, dur, phase) {
     var g = ctx.createGain();
     g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(0.11, t + 0.14);        // soft horn attack
-    g.gain.setValueAtTime(0.11, t + Math.max(0.14, dur - 0.22));
+    g.gain.linearRampToValueAtTime(0.15, t + 0.14);        // soft horn attack
+    g.gain.setValueAtTime(0.15, t + Math.max(0.14, dur - 0.22));
     g.gain.linearRampToValueAtTime(0, t + dur);
     var f = ctx.createBiquadFilter();
     f.type = 'lowpass'; f.frequency.value = 2100; f.Q.value = 0.3;
@@ -1960,10 +2178,20 @@ body {
     sin.type = 'sine'; sin.frequency.value = mf(midi);
     var sg = ctx.createGain(); sg.gain.value = 0.6;
     sin.connect(sg); sg.connect(g); sin.start(t); sin.stop(t + dur + 0.05);
+    if (phase >= 2) {
+      // Deepest watches: a second horn a third below, quieter, so
+      // the theme is stated by an ensemble, not a solo line.
+      var harm = ctx.createOscillator();
+      harm.type = 'triangle'; harm.frequency.value = mf(midi - 4);
+      var hg = ctx.createGain(); hg.gain.value = 0.38;
+      harm.connect(hg); hg.connect(g); harm.start(t); harm.stop(t + dur + 0.05);
+    }
   }
 
-  function windBed(ctx, dest, t, dur) {
-    var len = Math.ceil(ctx.sampleRate * 2);
+  var windCache = { ctx: null, buf: null };
+  function windBuffer(ctx) {
+    if (windCache.ctx === ctx && windCache.buf) return windCache.buf;
+    var len = Math.ceil(ctx.sampleRate * 6);
     var buf = ctx.createBuffer(1, len, ctx.sampleRate);
     var data = buf.getChannelData(0);
     var last = 0;
@@ -1972,27 +2200,95 @@ body {
       last = (last + 0.02 * white) / 1.02;
       data[i] = last * 3.2;
     }
+    windCache = { ctx: ctx, buf: buf };
+    return buf;
+  }
+
+  function windBed(ctx, dest, t, dur, mood) {
     var src = ctx.createBufferSource();
-    src.buffer = buf; src.loop = true;
+    src.buffer = windBuffer(ctx); src.loop = true;
+    src.playbackRate.value = 0.9 + Math.random() * 0.2;    // the seam never repeats exactly
     var f = ctx.createBiquadFilter();
     f.type = 'lowpass'; f.frequency.value = 420;
-    var g = ctx.createGain(); g.gain.value = 0.035;
+    var g = ctx.createGain(); g.gain.value = mood === 'dawn' ? 0.018 : 0.035;
     src.connect(f); f.connect(g); g.connect(dest);
-    src.start(t); src.stop(t + dur);
+    src.start(t, Math.random() * 4); src.stop(t + dur);
+  }
+
+  /* The fog bell itself: struck metal, sine partials decaying at
+   * their own rates. The game's ruling object, heard at last. */
+  function bellStrike(ctx, dest, t, level) {
+    var base = 196;                                        // G3
+    [[1, 1], [2.02, 0.55], [2.74, 0.38], [3.76, 0.22], [5.4, 0.1]].forEach(function (p) {
+      var o = ctx.createOscillator();
+      o.type = 'sine'; o.frequency.value = base * p[0];
+      var g = ctx.createGain();
+      var peak = level * p[1];
+      g.gain.setValueAtTime(peak, t);
+      g.gain.exponentialRampToValueAtTime(0.0004, t + 3.2 - p[0] * 0.32);
+      o.connect(g); g.connect(dest);
+      o.start(t); o.stop(t + 3.4);
+    });
+  }
+
+  function noiseBurst(ctx, dest, t, dur, freq, level, type) {
+    var len = Math.max(1, Math.ceil(ctx.sampleRate * dur));
+    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    var data = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    var src = ctx.createBufferSource(); src.buffer = buf;
+    var f = ctx.createBiquadFilter();
+    f.type = type || 'bandpass'; f.frequency.value = freq; f.Q.value = 0.9;
+    var g = ctx.createGain(); g.gain.value = level;
+    src.connect(f); f.connect(g); g.connect(dest);
+    src.start(t);
+  }
+
+  /* The gate bar: a low wooden thud and an iron scrape. Opening
+   * scrapes longer; barring ends in the clunk of the bar home. */
+  function gateSoundAt(ctx, dest, t, opened) {
+    var o = ctx.createOscillator();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(82, t);
+    o.frequency.exponentialRampToValueAtTime(41, t + 0.22);
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.22, t);
+    g.gain.exponentialRampToValueAtTime(0.0005, t + 0.3);
+    o.connect(g); g.connect(dest);
+    o.start(t); o.stop(t + 0.32);
+    noiseBurst(ctx, dest, t + 0.05, opened ? 0.65 : 0.3, 340, 0.12);
+    if (!opened) noiseBurst(ctx, dest, t + 0.34, 0.12, 180, 0.16, 'lowpass');
+  }
+
+  /* A pen on rough paper: three short strokes. */
+  function penSoundAt(ctx, dest, t) {
+    for (var i = 0; i < 3; i++) {
+      noiseBurst(ctx, dest, t + i * 0.11, 0.07, 2600, 0.05, 'highpass');
+    }
+  }
+
+  /* Schedule one bar (pad, bass, that bar's melody notes, wind). */
+  function scheduleBar(ctx, dest, t, barIdx, mood, phase) {
+    var chords = mood === 'dawn' ? CHORDS_DAWN : CHORDS_NIGHT;
+    var loopIdx = Math.floor(barIdx / 8);
+    var melody = mood === 'dawn' ? MELODY_DAWN
+      : (loopIdx % 2 === 1 ? MELODY_NIGHT_B : MELODY_NIGHT);
+    var bar = ((barIdx % 8) + 8) % 8;
+    padChord(ctx, dest, chords[bar], t, BAR, mood, phase || 0);
+    bassNote(ctx, dest, chords[bar].bass, t, BAR);
+    melody.forEach(function (n) {
+      if (n[0] === bar) {
+        melodyNote(ctx, dest, n[2], t + n[1] * BEAT, n[3] * BEAT * 0.96, phase || 0);
+      }
+    });
+    windBed(ctx, dest, t, BAR, mood);
   }
 
   /* Schedule one full 8-bar loop starting at time t. */
   function scheduleLoop(ctx, dest, t, mood) {
-    var chords = mood === 'dawn' ? CHORDS_DAWN : CHORDS_NIGHT;
-    var melody = mood === 'dawn' ? MELODY_DAWN : MELODY_NIGHT;
     for (var bar = 0; bar < 8; bar++) {
-      padChord(ctx, dest, chords[bar], t + bar * BAR, BAR);
-      bassNote(ctx, dest, chords[bar].bass, t + bar * BAR, BAR);
+      scheduleBar(ctx, dest, t + bar * BAR, bar, mood, 0);
     }
-    melody.forEach(function (n) {
-      melodyNote(ctx, dest, n[2], t + n[0] * BAR + n[1] * BEAT, n[3] * BEAT * 0.96);
-    });
-    windBed(ctx, dest, t, 8 * BAR);
     return 8 * BAR;
   }
 
@@ -2012,6 +2308,7 @@ body {
   var api = {
     volume: storedVolume(),
     mood: 'night',
+    phase: 0,
 
     init: function () {
       if (live) return true;
@@ -2020,8 +2317,11 @@ body {
       var ctx = new AC();
       var master = ctx.createGain();
       master.gain.value = api.volume;
-      master.connect(ctx.destination);
-      live = { ctx: ctx, master: master, timer: null, nextAt: 0, started: false };
+      var comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -18; comp.knee.value = 18; comp.ratio.value = 4;
+      comp.attack.value = 0.01; comp.release.value = 0.24;
+      master.connect(comp); comp.connect(ctx.destination);
+      live = { ctx: ctx, master: master, timer: null, nextAt: 0, bar: 0, started: false };
       return true;
     },
 
@@ -2030,9 +2330,14 @@ body {
       live.started = true;
       if (live.ctx.state === 'suspended') live.ctx.resume();
       live.nextAt = live.ctx.currentTime + 0.1;
+      live.bar = 0;
       var tick = function () {
+        // Commit one bar at a time, so a mood change lands at the
+        // next bar line instead of up to a full loop later.
         while (live.nextAt < live.ctx.currentTime + 0.8) {
-          live.nextAt += scheduleLoop(live.ctx, live.master, live.nextAt, api.mood);
+          scheduleBar(live.ctx, live.master, live.nextAt, live.bar, api.mood, api.phase);
+          live.nextAt += BAR;
+          live.bar += 1;
         }
       };
       tick();
@@ -2057,6 +2362,27 @@ body {
 
     setMood: function (m) { api.mood = (m === 'dawn') ? 'dawn' : 'night'; },
 
+    setPhase: function (p) { api.phase = Math.min(2, Math.max(0, p | 0)); },
+
+    /* One-shot production sounds, on the live graph only. */
+    toll: function (n) {
+      if (!live || !live.started) return;
+      var t = live.ctx.currentTime + 0.05;
+      for (var i = 0; i < (n || 1); i++) {
+        bellStrike(live.ctx, live.master, t + i * 1.7, 0.11);
+      }
+    },
+
+    gateSound: function (opened) {
+      if (!live || !live.started) return;
+      gateSoundAt(live.ctx, live.master, live.ctx.currentTime + 0.03, opened);
+    },
+
+    penSound: function () {
+      if (!live || !live.started) return;
+      penSoundAt(live.ctx, live.master, live.ctx.currentTime + 0.03);
+    },
+
     /* Offline render of the same composition (night mood, then the
      * dawn loop), for listen copies. */
     renderOffline: function (seconds) {
@@ -2065,21 +2391,40 @@ body {
       var sr = 44100;
       var ctx = new OC(2, Math.ceil(seconds * sr), sr);
       var master = ctx.createGain();
-      master.gain.value = 0.9;
-      master.connect(ctx.destination);
+      master.gain.value = 0.5;
+      var comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -18; comp.knee.value = 18; comp.ratio.value = 4;
+      comp.attack.value = 0.01; comp.release.value = 0.24;
+      master.connect(comp); comp.connect(ctx.destination);
       var loopLen = 8 * BAR;
       var t = 0;
       var mood = 'night';
+      var barIdx = 0;
       while (t < seconds - 1) {
         if (t >= seconds / 2) mood = 'dawn';
-        scheduleLoop(ctx, master, t, mood);
+        var phase = t < seconds / 3 ? 0 : (t < (2 * seconds) / 3 ? 1 : 2);
+        for (var b = 0; b < 8; b++) {
+          scheduleBar(ctx, master, t + b * BAR, barIdx + b, mood, phase);
+        }
+        barIdx += 8;
         t += loopLen;
       }
+      // The bell answers at the join, where night gives way to dawn.
+      bellStrike(ctx, master, seconds / 2, 0.09);
+      bellStrike(ctx, master, seconds / 2 + 1.7, 0.07);
       return ctx.startRendering();
     }
   };
 
   root.OLAudio = api;
+
+  /* The composition itself, exposed so the listen-copy renderer
+   * (media-src/render-listen.js) renders the identical score. */
+  api._score = {
+    BPM: BPM, BEAT: BEAT, BAR: BAR,
+    CHORDS_NIGHT: CHORDS_NIGHT, CHORDS_DAWN: CHORDS_DAWN,
+    MELODY_NIGHT: MELODY_NIGHT, MELODY_DAWN: MELODY_DAWN, MELODY_NIGHT_B: MELODY_NIGHT_B
+  };
 })(typeof self !== 'undefined' ? self : this);
 
 </script>
@@ -2097,7 +2442,7 @@ body {
 
   var WHO = {
     narr: '', doc: 'On the desk', maren: 'Maren', sella: 'Sella Wray',
-    vane: 'Vane', rook: 'Anselm Rook', wick: 'Wick, the runner', written: 'You write'
+    vane: 'Vane', rook: 'Matthias Rook', wick: 'Wick, the runner', written: 'You write'
   };
   var WATCH_LABEL = {
     title: 'The desk', desk: 'The desk, before the watches',
@@ -2118,6 +2463,10 @@ body {
   var entered = {};        // nodeId -> true once its intro has been printed
   var endingShown = false;
   var decisionHandles = {}; // telemetry decision_pause handles by point
+  var knownOpts = {};       // nodeId:optionId -> true once rendered (New markers)
+  var renderedNodes = {};   // nodeId -> true after its first choices render
+  var armedExit = null;     // "nodeId:optionId" armed leave-confirm, or null
+  var lastDocBtn = null;    // desk button that opened the overlay (focus return)
 
   var el = {
     transcript: document.getElementById('transcript'),
@@ -2207,7 +2556,13 @@ body {
     addWatchHead(id);
     if (node.intro) node.intro.forEach(addLine);
     if (node.lines) node.lines.forEach(addLine);
-    if (id === 'dawn_intro' && window.OLAudio) OLAudio.setMood('dawn');
+    if (id === 'dawn_intro' && window.OLAudio) { OLAudio.setMood('dawn'); if (OLAudio.toll) OLAudio.toll(2); }
+    if (id === 'w3_intro' && state.gate.maren === 'barred') {
+      addLine({ who: 'narr', text: 'In the porch, Maren shifts in her sleep on the bench, the blanket up to her chin, facing the door even now.' });
+    }
+    if (id === 'w5_runner' && (state.gate.maren === 'opened' || state.gate.vane === 'opened')) {
+      addLine({ who: 'wick', text: 'Your tally has fresh marks on it tonight, keeper. I counted them coming down. The auditors will count them too, and they will ask whose hand made them. Just so you know before you write.' });
+    }
     if (node.type === 'gate') tcDecisionStart(node.gate === 'maren' ? 'maren_crossing' : 'vane_crossing');
     if (node.type === 'write') tcDecisionStart('outgoing_log');
     if (node.type === 'ending') showEnding();
@@ -2235,6 +2590,14 @@ body {
       }
       box.appendChild(para);
     });
+    var own = document.createElement('p');
+    if (state.gate.maren === 'opened' || state.gate.vane === 'opened') {
+      own.className = 'gap';
+      own.textContent = 'Of your own crossings tonight, this log says nothing at all.';
+    } else {
+      own.textContent = 'You opened the gate for no one tonight. The rule held, in your hand as in the book.';
+    }
+    box.appendChild(own);
     el.transcript.appendChild(box);
 
     var t = document.createElement('p');
@@ -2254,6 +2617,11 @@ body {
     b.className = 'choice ' + (cls || '');
     b.dataset.opt = opt.id;
     b.appendChild(document.createTextNode(opt.label));
+    if (opt.isNew) {
+      var n = document.createElement('span');
+      n.className = 'newtag'; n.textContent = 'New';
+      b.appendChild(n);
+    }
     if (opt.source) {
       var s = document.createElement('span');
       s.className = 'src';
@@ -2264,12 +2632,27 @@ body {
     return b;
   }
 
+  var WICK_NOTES = {
+    bell: 'Wick asked it first: was the bell rung, or not?',
+    asking: 'Wick asked it first: did Pell ask to cross, or not?',
+    cart: 'Wick asked it first: what does the tally count that the log does not name?'
+  };
+
   function renderChoices() {
+    // The footer is rebuilt on every move; carry keyboard focus to
+    // the equivalent button so a keyboard player is not sent back
+    // to the top of the tab order each time.
+    var focusOpt = null;
+    if (el.choices.contains(document.activeElement) && document.activeElement.dataset) {
+      focusOpt = document.activeElement.dataset.opt || null;
+    }
     el.choices.innerHTML = '';
     var inner = document.createElement('div');
     inner.className = 'inner';
     el.choices.appendChild(inner);
     var node = OL.nodeDef(state);
+    var firstRenderHere = !renderedNodes[state.node];
+    renderedNodes[state.node] = true;
 
     if (node.type === 'ending') {
       var r = document.createElement('button');
@@ -2277,6 +2660,7 @@ body {
       r.textContent = 'Work another night (play again)';
       r.addEventListener('click', restart);
       inner.appendChild(r);
+      cueScroll();
       return;
     }
 
@@ -2290,6 +2674,7 @@ body {
         afterMove();
       });
       inner.appendChild(c);
+      cueScroll();
       return;
     }
 
@@ -2300,18 +2685,93 @@ body {
       var h2 = document.createElement('h2'); h2.textContent = point.title;
       var pp = document.createElement('p'); pp.textContent = point.prompt;
       head.appendChild(h2); head.appendChild(pp);
+      var wickFlag = { bell: 'wick_bell', asking: 'wick_asking', cart: 'wick_cart' }[point.id];
+      if (wickFlag && OL.has(state, wickFlag)) {
+        var wn = document.createElement('p');
+        wn.className = 'wicknote'; wn.textContent = WICK_NOTES[point.id];
+        head.appendChild(wn);
+      }
       inner.appendChild(head);
     }
 
-    OL.visibleOptions(state).forEach(function (opt) {
+    var visible = OL.visibleOptions(state);
+    var exitArmed = armedExit && armedExit.indexOf(state.node + ':') === 0;
+    if (exitArmed) {
+      var warn = document.createElement('p');
+      warn.className = 'warn';
+      warn.textContent = 'You have not asked everything here. Leaving ends this conversation, and the unasked stays unasked.';
+      inner.appendChild(warn);
+    }
+    visible.forEach(function (opt) {
       var cls = opt.kind === 'go' ? 'go' : (node.type === 'gate' ? 'gate' : (node.type === 'write' ? 'write' : ''));
-      inner.appendChild(makeButton(opt, cls));
+      var view = opt;
+      if (!firstRenderHere && !knownOpts[state.node + ':' + opt.id]) {
+        view = Object.assign({}, opt, { isNew: true });
+      }
+      knownOpts[state.node + ':' + opt.id] = true;
+      var btn = makeButton(view, cls);
+      if (exitArmed && opt.kind === 'go' && armedExit === state.node + ':' + opt.id) {
+        btn.firstChild.textContent = 'Leave anyway';
+      }
+      inner.appendChild(btn);
+    });
+
+    if (node.type === 'write') {
+      var shown = {};
+      visible.forEach(function (o) { shown[o.id] = true; });
+      var lockedCount = 0;
+      OL.WRITE_POINTS[state.writeStep].options.forEach(function (o) {
+        if (!shown[o.id]) lockedCount += 1;
+      });
+      if (lockedCount) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'choice write locked'; b.disabled = true;
+        b.appendChild(document.createTextNode(
+          lockedCount === 1 ? 'One more account exists that you never heard tonight'
+                            : lockedCount + ' more accounts exist that you never heard tonight'));
+        var s = document.createElement('span');
+        s.className = 'src'; s.textContent = 'A keeper can only write what the night actually gave them.';
+        b.appendChild(s);
+        inner.appendChild(b);
+      }
+    }
+    if (focusOpt) {
+      var again = inner.querySelector('[data-opt="' + focusOpt + '"]');
+      if (again) again.focus();
+    }
+    cueScroll();
+  }
+
+  // Digit keys pick choices, for keyboard players.
+  document.addEventListener('keydown', function (ev) {
+    if (!el.overlay.hidden) return;
+    if (ev.key < '1' || ev.key > '9') return;
+    var btns = el.choices.querySelectorAll('.choice:not([disabled])');
+    var idx = parseInt(ev.key, 10) - 1;
+    if (btns[idx]) btns[idx].click();
+  });
+
+  function cueScroll() {
+    requestAnimationFrame(function () {
+      var ch = el.choices;
+      var more = ch.scrollHeight > ch.clientHeight + 4 &&
+        ch.scrollTop + ch.clientHeight < ch.scrollHeight - 4;
+      ch.classList.toggle('more', !!more);
     });
   }
+  el.choices.addEventListener('scroll', cueScroll);
 
   function render() {
     enterNode();
     el.watchlabel.textContent = WATCH_LABEL[state.node] || '';
+    document.body.dataset.node = state.node;
+    var m = /^w(\d)_/.exec(state.node);
+    document.body.dataset.watch = m ? m[1]
+      : (state.node === 'dawn_intro' || state.node === 'write' || state.node === 'ending') ? '6' : '0';
+    if (window.OLAudio && OLAudio.setPhase) {
+      var phase = { w1_intro: 0, w1_maren: 0, w1_gate: 0, w2_intro: 1, w2_sella: 1, w3_intro: 1, w3_vane: 1, w3_gate: 1, w4_intro: 2, w4_rook: 2, w5_intro: 2, w5_runner: 2, dawn_intro: 2, write: 2 }[state.node];
+      if (phase !== undefined) OLAudio.setPhase(phase);
+    }
     renderChoices();
     scrollStage();
   }
@@ -2320,6 +2780,24 @@ body {
 
   function onChoose(optionId) {
     startAudioOnce();
+    // Leaving a conversation with unasked questions arms a confirm
+    // first, so a player never ends a scene by accident.
+    var nodeNow = OL.nodeDef(state);
+    if (nodeNow && nodeNow.type === 'choice') {
+      var optsNow = OL.visibleOptions(state);
+      var picked = null;
+      optsNow.forEach(function (o) { if (o.id === optionId) picked = o; });
+      if (picked && picked.kind === 'go') {
+        var unasked = optsNow.filter(function (o) { return o.kind === 'ask'; });
+        var key = state.node + ':' + optionId;
+        if (unasked.length && armedExit !== key) {
+          armedExit = key;
+          renderChoices();
+          return;
+        }
+        armedExit = null;
+      }
+    }
     var watchesBefore = state.watchesDone.length;
     var nodeBefore = state.node;
     var res = OL.choose(state, optionId);
@@ -2332,8 +2810,11 @@ body {
     if (res.gateDecision) {
       tcSend('gate_decision', { gate: res.gateDecision.gate, choice: res.gateDecision.choice });
       tcDecisionCommit(res.gateDecision.gate === 'maren' ? 'maren_crossing' : 'vane_crossing');
+      if (window.OLAudio && OLAudio.gateSound) OLAudio.gateSound(res.gateDecision.choice === 'opened');
     }
     if (res.wrote) {
+      if (window.OLAudio && OLAudio.penSound) OLAudio.penSound();
+      if (res.wrote === 'bell' && window.OLAudio && OLAudio.toll) OLAudio.toll(1);
       var point = OL.WRITE_POINTS.find(function (p) { return p.id === res.wrote; });
       var chosen = state.log[res.wrote];
       addLine({ who: 'written', text: chosen.logLine || 'Of this, the log says nothing at all.' });
@@ -2349,6 +2830,9 @@ body {
     entered = {};
     endingShown = false;
     decisionHandles = {};
+    knownOpts = {};
+    renderedNodes = {};
+    armedExit = null;
     el.transcript.innerHTML = '';
     if (window.OLAudio) OLAudio.setMood('night');
     render();
@@ -2356,8 +2840,18 @@ body {
 
   /* ---------------- document overlay (desk bar) ---------------- */
 
+  function closeOverlay() {
+    if (el.overlay.hidden) return;
+    el.overlay.hidden = true;
+    // Reading a document can unlock options (the tally above all):
+    // refresh the choices so the new option is actually there.
+    renderChoices();
+    if (lastDocBtn) lastDocBtn.focus();
+  }
+
   document.querySelectorAll('.deskbtn').forEach(function (btn) {
     btn.addEventListener('click', function () {
+      lastDocBtn = btn;
       var key = btn.dataset.doc;
       var lines = OL.readDocument(state, key);
       if (!lines) return;
@@ -2374,11 +2868,12 @@ body {
       document.getElementById('docclose').focus();
     });
   });
-  document.getElementById('docclose').addEventListener('click', function () {
-    el.overlay.hidden = true;
-  });
+  document.getElementById('docclose').addEventListener('click', closeOverlay);
   el.overlay.addEventListener('click', function (ev) {
-    if (ev.target === el.overlay) el.overlay.hidden = true;
+    if (ev.target === el.overlay) closeOverlay();
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') closeOverlay();
   });
 
   /* ---------------- demo mode ---------------- */
@@ -2393,6 +2888,16 @@ body {
       } else if (node.type === 'write') {
         var want = { bell: 'bell_rung_admission', asking: 'ask_begged', cart: 'cart_favor_admission' }[OL.WRITE_POINTS[state.writeStep].id];
         pick = document.querySelector('[data-opt="' + want + '"]') || document.querySelector('#choices .choice');
+      } else if (node.type === 'desk') {
+        // Documents are never consumed; never re-read one, and take
+        // the exit as soon as the day log has been read.
+        var dopts = OL.visibleOptions(state);
+        var exit = dopts.find(function (o) { return o.kind === 'go'; });
+        var unread = dopts.find(function (o) {
+          return o.kind === 'doc' && !state.flags['read_' + o.doc];
+        });
+        var dpick = unread || exit;
+        if (dpick) pick = document.querySelector('[data-opt="' + dpick.id + '"]');
       } else {
         var opts = OL.visibleOptions(state);
         var ask = opts.find(function (o) { return o.kind === 'ask' || o.kind === 'doc'; });

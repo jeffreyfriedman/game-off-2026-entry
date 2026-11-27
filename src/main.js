@@ -11,7 +11,7 @@
 
   var WHO = {
     narr: '', doc: 'On the desk', maren: 'Maren', sella: 'Sella Wray',
-    vane: 'Vane', rook: 'Anselm Rook', wick: 'Wick, the runner', written: 'You write'
+    vane: 'Vane', rook: 'Matthias Rook', wick: 'Wick, the runner', written: 'You write'
   };
   var WATCH_LABEL = {
     title: 'The desk', desk: 'The desk, before the watches',

@@ -50,6 +50,7 @@ async function checkState(page, sizeLabel, runName, failures, statesSeen) {
       const hit = document.elementFromPoint(cx, cy);
       out.buttons.push({
         id: b.dataset.opt,
+        disabled: b.disabled,
         inside: r.top >= -1 && r.left >= -1 && r.bottom <= window.innerHeight + 1 && r.right <= window.innerWidth + 1,
         hitOk: hit === b || b.contains(hit),
         rect: [Math.round(r.top), Math.round(r.bottom), Math.round(window.innerHeight)]
@@ -63,7 +64,7 @@ async function checkState(page, sizeLabel, runName, failures, statesSeen) {
     if (report.docOverflowX) failures.push(sizeLabel + ' [' + runName + '] horizontal document overflow at state ' + report.key);
     for (const b of report.buttons) {
       if (!b.inside) failures.push(sizeLabel + ' [' + runName + '] button ' + b.id + ' outside viewport (top ' + b.rect[0] + ', bottom ' + b.rect[1] + ', vh ' + b.rect[2] + ') at state ' + report.key);
-      if (!b.hitOk) failures.push(sizeLabel + ' [' + runName + '] button ' + b.id + ' covered at its center at state ' + report.key);
+      if (!b.disabled && !b.hitOk) failures.push(sizeLabel + ' [' + runName + '] button ' + b.id + ' covered at its center at state ' + report.key);
     }
   }
   return report.key.startsWith('restart') || report.key.includes('ending');
@@ -81,6 +82,7 @@ async function runOne(page, run, sizeLabel, failures, statesSeen) {
     });
   }
   let overlayChecked = false;
+  const clickedStay = new Set();
   for (let step = 0; step < 300; step++) {
     const done = await checkState(page, sizeLabel, run.name, failures, statesSeen);
     if (done) return;
@@ -105,13 +107,19 @@ async function runOne(page, run, sizeLabel, failures, statesSeen) {
       await sleep(100);
     }
     const btns = await page.evaluate(() =>
-      Array.from(document.querySelectorAll('#choices .choice')).map((b) => b.dataset.opt));
+      Array.from(document.querySelectorAll('#choices .choice')).map((b) => b.dataset.opt).filter((x) => x));
+    // (filter drops the write node's disabled "locked accounts" notice,
+    // which by design has no data-opt and is not actionable; checkState
+    // still geometry-checks it above.)
     if (!btns.length) { failures.push(sizeLabel + ' [' + run.name + '] no choices on screen at step ' + step); return; }
     let pick = null;
     if (btns.includes('continue')) pick = 'continue';
     else {
-      const stay = btns.find((b) => b.startsWith('doc_')) || btns.find((b) => ASK_IDS.includes(b));
-      if (run.asks === 'all' && stay) pick = stay;
+      // Desk docs stay on offer after being read, so each stay option is
+      // clicked at most once per run; otherwise the driver re-reads the
+      // first document forever and never leaves the desk.
+      const stay = btns.find((b) => !clickedStay.has(b) && (b.startsWith('doc_') || ASK_IDS.includes(b)));
+      if (run.asks === 'all' && stay) { pick = stay; clickedStay.add(stay); }
       else if (btns.includes('desk_done')) pick = 'desk_done';
       else if (btns.includes('maren_open')) pick = run.maren === 'open' ? 'maren_open' : 'maren_bar';
       else if (btns.includes('vane_open')) pick = run.vane === 'open' ? 'vane_open' : 'vane_bar';

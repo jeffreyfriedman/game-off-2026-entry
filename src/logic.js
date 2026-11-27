@@ -18,7 +18,7 @@
   var DOCUMENTS = {
     daylog: {
       title: 'The day log',
-      keeper: 'Written by Anselm Rook, day keeper, in his own hand.',
+      keeper: 'Written by Matthias Rook, day keeper, in his own hand.',
       lines: [
         '18:40. Fog coming in off the water, thick. Took the lamp down to the gate.',
         'No fog bell rung before the crossing. Gate opened on my own judgment.',
@@ -81,7 +81,7 @@
       type: 'desk', next: 'w1_intro',
       intro: [
         { who: 'narr', text: 'The gatehouse is warm and smells of lamp oil. A bucket by the door catches the roof leak, steady as a clock. The office has been promising a repair since spring.' },
-        { who: 'narr', text: 'On the desk: the day log, a weather note, and the tally sheet. In the drawer, the route card Pell left from his last dry run. You have taken this desk from Anselm Rook for six years. His hand is in every book in the room.' },
+        { who: 'narr', text: 'On the desk: the day log, a weather note, and the tally sheet. In the drawer, the route card Pell left from his last dry run. You have taken this desk from Matthias Rook for six years. His hand is in every book in the room.' },
         { who: 'narr', text: 'Read before you do anything else. Read the day log first. The other two will still be here all night, and you can come back to any of them whenever you like. And hear people out tonight: at dawn you can only write an account you actually hold.' }
       ]
     },
@@ -181,7 +181,7 @@
           id: 'sella_rook', kind: 'ask', label: 'Ask about Rook',
           sets: ['sella_rook'],
           lines: [
-            { who: 'sella', text: 'Anselm Rook is not a bad man, which is the trouble with him. Last spring he asked me to leave a late crossing out of the bell book, a friend of his, a cart that came over after the ring. I told him the book is the book.' },
+            { who: 'sella', text: 'Matthias Rook is not a bad man, which is the trouble with him. Last spring he asked me to leave a late crossing out of the bell book, a friend of his, a cart that came over after the ring. I told him the book is the book.' },
             { who: 'sella', text: 'He did not hold it against me. He just stopped asking me, and started writing around me instead. Today he wrote around my bell altogether.' }
           ]
         },
@@ -278,7 +278,7 @@
       type: 'lines', next: 'w4_rook',
       lines: [
         { who: 'narr', text: '02:30. The fourth watch. A figure comes down the hill path from the keepers\' cottages, no lantern, walking the dark he knows by heart.' },
-        { who: 'narr', text: 'Anselm Rook. The day keeper. The man whose hand wrote the log on your desk.' }
+        { who: 'narr', text: 'Matthias Rook. The day keeper. The man whose hand wrote the log on your desk.' }
       ]
     },
 
@@ -320,7 +320,7 @@
           id: 'rook_asking', kind: 'ask', label: 'Put the asking to him',
           requiresAny: ['rook_admits_bell', 'heard_maren', 'heard_vane'], sets: ['rook_admits_asking'],
           lines: [
-            { who: 'narr', text: 'You put it to him. The log says Pell took the risk on his own head. His sister says he was afraid of the causeway. Vane says he begged. Which is it, Anselm?' },
+            { who: 'narr', text: 'You put it to him. The log says Pell took the risk on his own head. His sister says he was afraid of the causeway. Vane says he begged. Which is it, Matthias?' },
             { who: 'rook', text: 'He begged. That is the worst of it and I have been carrying it since the horse came back. He begged me, keeper to courier, boy I have known since he was small, and I said yes, and then I wrote that he took the risk on himself, as if a begged-for yes is the same as a choice.' },
             { who: 'rook', text: 'It is not the same. I knew it when I wrote it. A man who begs is asking you to carry it with him. I carried it as far as the gate and then I put it all on him, in ink.' }
           ]

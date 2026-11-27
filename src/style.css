@@ -116,6 +116,15 @@ body[data-node="title"] #deskbar { visibility: hidden; }
 /* At the dawn writing the choice set is the game: give the footer
  * room to show it whole at embed sizes. */
 body[data-node="write"] #choices { max-height: 84%; }
+/* Short viewports (e.g. a 960x540 embed): the fullest choice stack
+ * (six in the Rook questioning) overran the 58% footer cap by 4px
+ * and clipped the last button below the fold. Trim footer padding
+ * and gaps so the whole stack fits at first sight. Taller viewports,
+ * including the real 960x600 embed, are untouched. */
+@media (max-height: 560px) {
+  #choices { padding-top: 10px; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+  #choices .inner { gap: 6px; }
+}
 .choice.locked { opacity: 0.55; cursor: not-allowed; border-style: dashed; }
 .choice .newtag {
   display: inline-block; font-size: 11px; letter-spacing: 1px;

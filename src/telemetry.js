@@ -19,7 +19,13 @@
  *  - Every field has an allowlist of exact values (bands, never raw
  *    numbers, never text a player typed).
  *  - An event must carry exactly its allowlisted fields: no missing,
- *    no extras. Anything else is discarded by the validator.
+ *    no extras. Anything else is discarded by the validator. The one
+ *    exception is a field declared OPTIONAL, written
+ *    { values: [...], optional: true } instead of a plain array: it
+ *    may be absent (builds shipped before the field existed send
+ *    events without it, and those events must keep validating), but
+ *    when present its value must be on the allowlist. A plain array
+ *    always means a required field.
  *  - The envelope carries no PII: no IP, no user agent, no account id,
  *    no persistent identifier. `session` is random per page load.
  */
@@ -144,6 +150,46 @@
    * rows separately and excludes them from every audience figure.
    * Absence means real traffic; false is not a legal value. */
 
+  /* Site click telemetry (added 2026-11-15, Jeffrey's direction:
+   * thoughtcrime.ai page views already exist in Cloudflare Web
+   * Analytics, but clicks were not measured anywhere, so the site
+   * joins this same pipe). The registry key 'thoughtcrime-ai-site'
+   * below is not a game; it is the studio site, sharing the envelope,
+   * the validator, and the store so the click funnel reads against
+   * the same denominator discipline as play. Three events:
+   *   site_page_view      {path, referrer_host}  one per page load
+   *   site_outbound_click {destination_host, source_path}
+   *   site_cta_click      {page, cta}  game landing pages only
+   * SITE_PATHS are the site's canonical paths (extensionless, no
+   * trailing slash): the site snippet normalizes the browser path
+   * before sending, and a path outside this list is rejected whole,
+   * so a new page joins the list deliberately, never silently.
+   * The host fields are coarse buckets computed on the client from
+   * the raw hostname, the same treatment the server gives geography:
+   * a referrer or destination is reported as a family ('itch.io',
+   * 'youtube', 'search', ...), and the raw host never leaves the
+   * browser. CTA ids name the call to action, never the game; the
+   * event's own page field says which landing page it was. */
+  var SITE_PATHS = [
+    '/', '/brief', '/devlog',
+    '/devlog/a-death-at-meridian-reach-is-out',
+    '/devlog/a-second-death-at-meridian-reach',
+    '/devlog/blockreach-is-out',
+    '/devlog/the-copyists-gate-is-out',
+    '/devlog/the-door-was-the-game',
+    '/devlog/the-gatekeepers-road',
+    '/devlog/the-tolls-were-too-low',
+    '/games/a-death-at-meridian-reach',
+    '/games/blockreach',
+    '/games/the-copyists-gate',
+    '/games/the-idle-atlas',
+    '/games/the-toll-engine'
+  ];
+  var REFERRER_HOSTS = ['none', 'same-site', 'itch.io', 'google', 'youtube',
+                        'instagram', 'threads', 'bluesky', 'beehiiv', 'other'];
+  var DESTINATION_HOSTS = ['itch.io', 'instagram', 'threads', 'youtube', 'other'];
+  var SITE_CTAS = ['play-on-site', 'play-on-itch', 'brief-signup'];
+
   var COMMON_EVENTS = {
     session_start: {},
     session_end: { dur: DUR_BANDS },
@@ -226,8 +272,21 @@
     },
     'a-death-at-meridian-reach': { // locked-room mystery: fill the board, file a verdict
       events: {
-        board_complete: {},
-        verdict_filed: { verdict: ['true-mechanism', 'wrong-room', 'sealed'] }
+        /* `case` (added 2026-11-15, Jeffrey's approval): the game's
+         * own activeCase identity as a string — '1' is Shift 1,
+         * '2' is Shift 2 (The Gatekeeper's Road). Optional on both
+         * events: every build shipped before 2026-11-15 sends
+         * board_complete with no fields and verdict_filed with
+         * verdict only, and those events must keep validating.
+         * The verdict allowlist also gains Shift 2's two outcomes
+         * ('true-crossing', 'record-in-part'): the client has
+         * emitted them since Shift 2 landed, the schema never
+         * learned them, and those filings were being discarded. */
+        board_complete: { case: { values: ['1', '2'], optional: true } },
+        verdict_filed: {
+          verdict: ['true-mechanism', 'wrong-room', 'sealed', 'true-crossing', 'record-in-part'],
+          case: { values: ['1', '2'], optional: true }
+        }
       }
     },
     'the-penultimate-inn': { // seven days, no fail state; the week is the arc
@@ -400,7 +459,7 @@
       events: {
         watch_complete: { watch: ['1', '2', '3', '4', '5'] },
         gate_decision: { gate: ['maren', 'vane'], choice: ['opened', 'barred'] },
-        log_written: { ending: ['gate-closed', 'rook-carries-it', 'pell-named', 'sella-named', 'record-stays-open'] }
+        log_written: { ending: ['gate-closed', 'rook-carries-it', 'favor-named', 'pell-named', 'sella-named', 'record-stays-open'] }
       }
     },
     'the-drowned-inquest': { // mystery: press five witnesses, lay one accusation
@@ -457,12 +516,23 @@
         run_end: { outcome: ['cleared', 'ended'], grade: ['s', 'a', 'b', 'c', 'd'], deaths: COUNT_BANDS }
       }
     },
+    'thoughtcrime-ai-site': { // the studio site itself (2026-11-15): page views + the click funnel, see SITE_* above
+      events: {
+        site_page_view: { path: SITE_PATHS, referrer_host: REFERRER_HOSTS },
+        site_outbound_click: { destination_host: DESTINATION_HOSTS, source_path: SITE_PATHS },
+        site_cta_click: { page: SITE_PATHS, cta: SITE_CTAS }
+      }
+    },
     'the-tollway': { // Wave 11 miniature open world: three days in a valley, then the aftermath
       events: {
         place_discovered: { place: ['aulbridge', 'new-bridge', 'old-bridge', 'wardens-tower', 'mill', 'shepherds-hollow', 'mere-chapel', 'smugglers-stair', 'grave-field', 'depot'] },
         stride_stage: { stage: ['1', '2', '3'] },
         filing_filed: { ending: ['filed-true', 'office-price', 'bell-rung', 'lapsed'] },
-        day_complete: { day: ['1', '2', '3'] }
+        day_complete: { day: ['1', '2', '3'] },
+        all_people_talked: {},
+        sheep_taken: { sheep_left: ['0', '1', '2', '3', '4', '5'] }, // Phase 3 (2026-11-14): the needs system's loss count
+        traveler_crossed: { via: ['toll', 'ford'] }, // Phase 4 (2026-11-15): a traveler crossed the river, and by which road
+        fight_resolved: { foe: ['wolf', 'shade', 'river-wight'], outcome: ['killed', 'driven-off', 'escaped', 'fell'] } // Phase 5 (2026-11-15): a fight ended, against what, and how
       }
     }
   };
@@ -520,6 +590,10 @@
       PAUSE_OUTCOMES: PAUSE_OUTCOMES
     },
     CTX_KEYS: CTX_KEYS,
+    SITE: {
+      PATHS: SITE_PATHS, REFERRER_HOSTS: REFERRER_HOSTS,
+      DESTINATION_HOSTS: DESTINATION_HOSTS, CTAS: SITE_CTAS
+    },
     SERVER_FIELDS: {
       BROWSER_FAMILIES: BROWSER_FAMILIES,
       OS_FAMILIES: OS_FAMILIES,

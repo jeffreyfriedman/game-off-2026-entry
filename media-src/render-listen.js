@@ -5,7 +5,9 @@
  * Voices mirrored from audio.js: pad = 2 detuned saws + sine body per
  * note through a 950 Hz one-pole lowpass, bow attack; bass = sine;
  * melody = triangle + sine through a 2100 Hz lowpass; wind = brown
- * noise through a 420 Hz lowpass. No pitch modulation anywhere.
+ * noise through a 420 Hz lowpass; bell = the fog bell (bellStrike in
+ * audio.js), struck at the night/dawn join exactly as renderOffline
+ * codes it. No pitch modulation anywhere.
  *
  * Run: node media-src/render-listen.js [seconds] [out.wav]
  */
@@ -106,11 +108,37 @@ function scheduleLoop(t0, mood) {
   wind(t0, 8 * S.BAR);
 }
 
+/* The fog bell, mirrored from audio.js's bellStrike(): struck metal,
+ * base 196 Hz (G3), sine partials decaying exponentially to 0.0004
+ * over (3.2 - ratio x 0.32) s each. */
+function bellStrike(t0, level) {
+  const base = 196;                                        // G3
+  [[1, 1], [2.02, 0.55], [2.74, 0.38], [3.76, 0.22], [5.4, 0.1]].forEach(([ratio, amp]) => {
+    const f = base * ratio;
+    const peak = level * amp;
+    const T = 3.2 - ratio * 0.32;
+    let phase = 0;
+    addTone(t0, 3.4, (t) => {
+      phase += f / SR;
+      const g = peak * Math.pow(0.0004 / peak, Math.min(t / T, 1));
+      return Math.sin(2 * Math.PI * phase) * g;
+    });
+  });
+}
+
 let t = 0;
 while (t < SECONDS - 1) {
   scheduleLoop(t, t >= SECONDS / 2 ? 'dawn' : 'night');
   t += 8 * S.BAR;
 }
+
+// The bell answers at the join, where night gives way to dawn —
+// the identical strikes renderOffline() codes in src/audio.js
+// (seconds/2 at 0.09, seconds/2 + 1.7 at 0.07), so the two offline
+// paths can never diverge again. Settled 2026-11-14: Jeffrey chose
+// the bell ("I like the bell, let's use it").
+bellStrike(SECONDS / 2, 0.09);
+bellStrike(SECONDS / 2 + 1.7, 0.07);
 
 // soft clip guard
 let peak = 0;
